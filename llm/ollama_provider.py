@@ -1,0 +1,63 @@
+import requests
+from typing import List, Dict, Any, Optional
+from llm.base import BaseLLM
+import json
+
+class OllamaProvider(BaseLLM):
+    def __init__(self, model: str, base_url: str):
+        super().__init__(model)
+        self.base_url = base_url
+
+    def chat(self, messages: List[Dict[str, Any]], tools: Optional[list] = None, stream: bool = False) -> dict:
+        try:
+            payload = {
+                "model": self.model,
+                "messages": messages,
+                "stream": stream,
+            }
+            if tools:
+                payload["tools"] = tools
+
+            response = requests.post(
+                f"{self.base_url}/api/chat",
+                json=payload,
+                stream=stream
+            )
+
+            full = ""
+
+            for line in response.iter_lines():
+                if line:
+                    chunk = json.loads(line)
+
+                    message = chunk["message"]
+                    if "tool_calls" in message:
+                        tool_call = message["tool_calls"][0]["function"]
+                        return {"type": "tool_calls", "tool": tool_call["name"], "arguments": tool_call["arguments"]}
+                    else:
+                        message = message["content"]
+                    if stream:
+                        print(message, end="", flush=True)
+
+                    full += message
+
+                    if chunk.get("done"):
+                        break
+            if stream:
+                print()
+            return {"type": "message", "content": full}
+
+        except requests.exceptions.ConnectionError:
+            raise ConnectionError("Response not received from server")
+
+    def get_models(self):
+        try:
+            response = requests.get(
+                f"{self.base_url}/api/tags"
+            ).json()
+            return [model['name'] for model in response['models']]
+        except requests.exceptions.ConnectionError:
+            raise ConnectionError("Response not received from server")
+
+    def _get_model(self, model: str):
+        self.model = model
