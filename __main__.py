@@ -3,6 +3,7 @@ os.system('stty -echoctl')
 
 from agent.memory import Memory
 from agent.loop import agent_loop
+from commands.base import CommandContext
 from tools.registry import ToolRegistry
 from tools.shell import SHELL_TOOL
 from config.loader import load_config
@@ -14,4 +15,5 @@ if __name__ == "__main__":
     provider = OllamaProvider(model=model, base_url=base_url)
     registry = ToolRegistry()
     registry.register(SHELL_TOOL)
-    agent_loop(provider=provider, memory=memory, registry=registry)
+    ctx = CommandContext(memory=memory, provider=provider)
+    agent_loop(ctx=ctx, memory=memory, registry=registry, provider=provider)
