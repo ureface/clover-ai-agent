@@ -30,6 +30,8 @@ class OllamaProvider(BaseLLM):
                 if line:
                     chunk = json.loads(line)
 
+                    if "error" in chunk:
+                        raise ValueError(f"Ollama error: {chunk['error']}")
                     message = chunk["message"]
                     if "tool_calls" in message:
                         tool_call = message["tool_calls"][0]["function"]
