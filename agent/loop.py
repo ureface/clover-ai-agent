@@ -4,7 +4,8 @@ from prompt_toolkit.completion import WordCompleter
 from agent.memory import Memory
 from tools.registry import ToolRegistry
 from commands import session
-
+from commands import model
+from commands.base import CommandContext
 
 completer = WordCompleter(["/model", "/session", "/quit"], sentence=True)
 
@@ -75,7 +76,8 @@ def _is_complex_task(provider: BaseLLM, task: str) -> bool:
     response = provider.chat(complex_task_msg)
     return "yes" in response["content"].lower()
 
-def agent_loop(provider: BaseLLM, memory: Memory, registry: ToolRegistry):
+
+def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry: ToolRegistry):
     _startup(memory)
     while True:
         user_input = prompt("> ", completer = completer)
@@ -90,25 +92,8 @@ def agent_loop(provider: BaseLLM, memory: Memory, registry: ToolRegistry):
             session.session_command(memory)
             continue
 
-        if user_input.lower().startswith("/model"):
-            models = provider.get_models()
-            print("Available models:")
-            for index, model in enumerate(models, 1):
-                print(f"{index}. {model}")
-
-            try:
-                print(f"{len(models) + 1}. Exit")
-                choice = int(input("Enter the number of the model you want to switch to: ")) - 1
-
-                if choice == len(models):
-                    continue
-                if choice < 0 or choice >= len(models):
-                    raise ValueError("Invalid choice. Please enter a valid number.")
-                new_model = models[choice]
-                provider._get_model(new_model)
-                print(f"Switched to : {new_model}")
-            except ValueError as e:
-                print(f"Invalid input: {e}")
+        if user_input.lower().startswith(model.TRIGGER):
+            model.model_command(ctx)
             continue
 
         try:
