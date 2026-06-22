@@ -5,6 +5,7 @@ from agent.memory import Memory
 from tools.registry import ToolRegistry
 from commands import session
 from commands import model
+from commands import quit
 from commands.base import CommandContext
 
 completer = WordCompleter(["/model", "/session", "/quit"], sentence=True)
@@ -84,8 +85,8 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
         if user_input.strip() == "":
             continue
 
-        if user_input.lower() == "/quit":
-            memory.save_session()
+        if user_input.lower().startswith(quit.TRIGGER):
+            quit.quit_command(ctx)
             break
 
         if user_input.lower().startswith(session.TRIGGER):
@@ -114,7 +115,14 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                 memory.add_message("tool", str(result), tool_name=tool.name)
                 if result.get("returncode") == 1:
                     continue
-                response = provider.chat(memory.get_history(), stream=True)
+                try:
+                    response = provider.chat(memory.get_history(), stream=True)
+                except ValueError as e:
+                    if "does not support tools" in str(e):
+                        print("\033[2;37mModel doesn't support tools, retrying without tools...\033[0m")
+                        response = provider.chat(memory.get_history(), stream=True)
+                    else:
+                        raise
                 memory.add_message("assistant", response["content"])
 
         except KeyboardInterrupt:
