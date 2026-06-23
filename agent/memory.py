@@ -52,6 +52,10 @@ class Memory:
     def switch_session(self, session_id: str):
         self.load_session(session_id)
 
+    def retitled_session(self, new_title: str):
+        self.session["name"] = new_title
+        self.save_session()
+
     def list_sessions(self) -> list:
         sessions = []
         for f in self.sessions_path.glob("*.json"):
