@@ -5,11 +5,12 @@ from agent.memory import Memory
 from tools.registry import ToolRegistry
 from commands import session
 from commands import title
+from commands import clear
 from commands import model
 from commands import quit
 from commands.base import CommandContext
 
-completer = WordCompleter(["/model", "/session", "/title", "/quit"], sentence=True)
+completer = WordCompleter(["/model", "/session", "/title", "/clear", "/quit"], sentence=True)
 
 def _startup(memory: Memory) -> None:
     sessions = memory.list_sessions()
@@ -88,6 +89,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(title.TRIGGER):
             title.title_command(ctx)
+            continue
+
+        if user_input.lower().startswith(clear.TRIGGER):
+            clear.clear_command(ctx)
             continue
 
         if user_input.lower().startswith(quit.TRIGGER):
