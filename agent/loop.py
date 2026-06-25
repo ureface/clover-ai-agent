@@ -5,15 +5,16 @@ from agent.memory import Memory
 from tools.registry import ToolRegistry
 from commands import session
 from commands import title
+from commands import status
 from commands import clear
 from commands import save
 from commands import model
 from commands import quit
 from commands.base import CommandContext
 
-completer = WordCompleter(["/model", "/session", "/title", "/save", "/clear", "/quit"], sentence=True)
+completer = WordCompleter(["/model", "/session", "/status", "/title", "/save", "/clear", "/quit"], sentence=True)
 
-def _startup(memory: Memory) -> None:
+def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
     if not sessions:
         answer = input(
@@ -22,7 +23,7 @@ def _startup(memory: Memory) -> None:
 
         if answer.lower() == "y":
             session_name = input("Enter a name for the session: ")
-            memory.create_session(name=session_name, system_prompt=memory.system_prompt)
+            memory.create_session(name=session_name, system_prompt=memory.system_prompt, model=model)
         else:
             print("Exiting...")
             raise SystemExit
@@ -59,7 +60,7 @@ def _startup(memory: Memory) -> None:
         elif answer.lower() == "n":
             print("Creating a new session...")
             session_name = input("Enter a name for the session: ")
-            memory.create_session(name=session_name, system_prompt=memory.system_prompt)
+            memory.create_session(name=session_name, system_prompt=memory.system_prompt, model=model)
 
         else:
             print("Exiting ...")
@@ -82,7 +83,7 @@ def _is_complex_task(provider: BaseLLM, task: str) -> bool:
 
 
 def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry: ToolRegistry):
-    _startup(memory)
+    _startup(memory, provider.model)
     while True:
         user_input = prompt("> ", completer = completer)
         if user_input.strip() == "":
@@ -90,6 +91,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(title.TRIGGER):
             title.title_command(ctx)
+            continue
+
+        if user_input.lower().startswith(status.TRIGGER):
+            status.status_command(ctx)
             continue
 
         if user_input.lower().startswith(save.TRIGGER):
