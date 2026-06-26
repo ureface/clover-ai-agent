@@ -6,13 +6,14 @@ from tools.registry import ToolRegistry
 from commands import session
 from commands import title
 from commands import status
+from commands import history
 from commands import clear
 from commands import save
 from commands import model
 from commands import quit
 from commands.base import CommandContext
 
-completer = WordCompleter(["/model", "/session", "/status", "/title", "/save", "/clear", "/quit"], sentence=True)
+completer = WordCompleter(["/model", "/session", "/status", "/title", "/history", "/save", "/clear", "/quit"], sentence=True)
 
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
@@ -95,6 +96,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(status.TRIGGER):
             status.status_command(ctx)
+            continue
+
+        if user_input.lower().startswith(history.TRIGGER):
+            history.history_command(ctx)
             continue
 
         if user_input.lower().startswith(save.TRIGGER):
