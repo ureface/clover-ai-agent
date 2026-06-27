@@ -1,6 +1,7 @@
 from commands.base import CommandContext
 
 TRIGGER = "/title"
+DESCRIPTION = "Rename the current session"
 
 def title_command(ctx: CommandContext):
     input_new_title = input(
