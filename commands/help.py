@@ -1,10 +1,10 @@
-from commands import session, title, status, history, clear, save, model, quit, help
+from commands import session, title, status, history, clear, save, model, quit, help, retry
 from rich.panel import Panel
 from rich.console import Console
 
 
 TRIGGER = "/help"
-COMMANDS = [model, session, status, title, history, save, clear, help, quit]
+COMMANDS = [model, session, status, title, history, retry, save, clear, help, quit]
 DESCRIPTION = "Show all available commands and their descriptions"
 console = Console()
 
