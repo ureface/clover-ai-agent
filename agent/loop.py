@@ -157,7 +157,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         except KeyboardInterrupt:
             print("\nInterrupted.")
-            memory.clear_history()
+            memory.save_session()
             continue
 
         except ValueError as e:
