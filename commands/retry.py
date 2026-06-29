@@ -9,9 +9,10 @@ def retry_command(ctx: CommandContext):
     if last_user_message:
         if ctx.memory.history[-1]["role"] == "assistant":
             ctx.memory.history.pop()
-        print("/retry used — resending: ", last_user_message["content"])
+        print("/retry used — resending: ")
+        print(last_user_message["content"])
         response = provider.chat(ctx.memory.get_history(), stream=True)
         if response["type"] == "message":
             ctx.memory.add_message("assistant", response["content"])
     else:
-        print("U have not sended messages")
+        print("Nothing to retry, you have zero messages in current session.")
