@@ -13,9 +13,10 @@ from commands import save
 from commands import model
 from commands import quit
 from commands import help
+from commands import prompt_session
 from commands.base import CommandContext
 
-completer = WordCompleter(["/model", "/session", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+completer = WordCompleter(["/model", "/session", "/prompt-session", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
@@ -98,6 +99,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(status.TRIGGER):
             status.status_command(ctx)
+            continue
+
+        if user_input.lower().startswith(prompt_session.TRIGGER):
+            prompt_session.prompt_session_command(ctx)
             continue
 
         if user_input.lower().startswith(retry.TRIGGER):
