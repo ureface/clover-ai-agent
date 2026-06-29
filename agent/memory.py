@@ -26,12 +26,14 @@ class Memory:
             "last_active": datetime.now(timezone.utc).isoformat(),
             "name": name if name else default_name,
             "model": model,
-            "system_prompt": system_prompt,
+            "system_prompt": str(system_prompt),
             "token_count": 0,
             "context_used": 0,
             "context_limit": 256000,
             "messages": []
         }
+
+        self.system_prompt = self.session.get("system_prompt", "")
 
     def save_session(self):
         self.session["messages"] = self.history
@@ -46,6 +48,7 @@ class Memory:
             with open(session_path, "r") as f:
                 self.session = json.load(f)
                 self.history = self.session.get("messages", [])
+                self.system_prompt = self.session.get("system_prompt", "")
         except (FileNotFoundError, json.JSONDecodeError):
             raise ValueError(f"Session {session_id} not found")
 
