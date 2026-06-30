@@ -27,6 +27,7 @@ class Memory:
             "name": name if name else default_name,
             "model": model,
             "system_prompt": str(system_prompt),
+            "session_prompt": "",
             "token_count": 0,
             "context_used": 0,
             "context_limit": 256000,
@@ -34,6 +35,12 @@ class Memory:
         }
 
         self.system_prompt = self.session.get("system_prompt", "")
+        self.session_prompt = self.session.get("session_prompt", "")
+
+    def build_system_message(self) -> str:
+        if self.session_prompt:
+            return f"{self.system_prompt}\n\nAdditional session instructions:\n{self.session_prompt}"
+        return self.system_prompt
 
     def save_session(self):
         self.session["messages"] = self.history
@@ -49,6 +56,7 @@ class Memory:
                 self.session = json.load(f)
                 self.history = self.session.get("messages", [])
                 self.system_prompt = self.session.get("system_prompt", "")
+                self.session_prompt = self.session.get("session_prompt", "")
         except (FileNotFoundError, json.JSONDecodeError):
             raise ValueError(f"Session {session_id} not found")
 
