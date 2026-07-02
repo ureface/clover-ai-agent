@@ -37,5 +37,12 @@ def parse_blocks(text: str) -> list[Block]:
         blocks.append(Block(session_id=session_id, title=title, facts=_parse_facts(facts), open_thread=open_thread))
     return blocks
 
+def parse_preamble(text: str) -> str:
+    parts = re.split(r'(<!-- session:(\w+) -->)', text)
+    return parts[0].strip()
+
+def render_root(preamble, blocks) -> str:
+    return preamble + "\n\n" + render_blocks(blocks)
+
 def _parse_facts(text: str) -> list[str]:
     return [fact.strip().removeprefix("- ") for fact in text.split("\n") if fact.strip()]
