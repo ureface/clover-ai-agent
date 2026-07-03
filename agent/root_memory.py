@@ -47,7 +47,7 @@ def parse_blocks(text: str) -> list[Block]:
 
     return blocks
 
-def update_blocks(blocks: list[Block], new_block: Block, max_size: int) -> list[Block]:
+def upsert(blocks: list[Block], new_block: Block, max_size: int) -> list[Block]:
     idx = next((i for i, b in enumerate(blocks) if b.session_id == new_block.session_id),
         None,
     )
