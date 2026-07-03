@@ -13,10 +13,11 @@ from commands import save
 from commands import model
 from commands import quit
 from commands import help
+from commands import prompt_system
 from commands import prompt_session
 from commands.base import CommandContext
 
-completer = WordCompleter(["/model", "/session", "/prompt-session", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
@@ -88,6 +89,7 @@ def _is_complex_task(provider: BaseLLM, task: str) -> bool:
 
 def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry: ToolRegistry):
     _startup(memory, provider.model)
+    prompt_system.prompt_system_command(ctx)
     while True:
         user_input = prompt("> ", completer = completer)
         if user_input.strip() == "":
@@ -99,6 +101,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(status.TRIGGER):
             status.status_command(ctx)
+            continue
+
+        if user_input.lower().startswith(prompt_system.TRIGGER):
+            prompt_system.prompt_system_command(ctx)
             continue
 
         if user_input.lower().startswith(prompt_session.TRIGGER):
