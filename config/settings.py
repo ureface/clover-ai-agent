@@ -1,3 +1,4 @@
 MODEL = "gemma4:e4b"
 BASE_URL = "http://localhost:11434"
 SYSTEM_PROMPT = "You are a helpful assistant."
+ROOT_PATH = "ROOT.md"
