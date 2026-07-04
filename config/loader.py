@@ -1,10 +1,14 @@
 import os
 
-def load_config():
+def get_cfg():
     try:
         import config.config_local as cfg
     except ImportError:
         import config.settings as cfg
+    return cfg
+
+def load_config():
+    cfg = get_cfg()
 
     system_prompt = cfg.SYSTEM_PROMPT
     if os.path.exists(cfg.ROOT_PATH):
