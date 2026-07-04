@@ -2,18 +2,12 @@ import os
 
 from commands.base import CommandContext
 from agent.root_memory import Block, render_root, parse_blocks
-
-try:
-    import config.config_local as cfg
-except ImportError:
-    import config.settings as cfg
+from config.loader import get_cfg
 
 
 TRIGGER = "/prompt-system"
 DESCRIPTION = "Prompt the agent with a system prompt"
-
-ROOT_PATH = cfg.ROOT_PATH
-
+ROOT_PATH = get_cfg().ROOT_PATH
 
 def _save_global_prompt(new_prompt: str, blocks: list[Block]):
     with open(ROOT_PATH, "w") as f:
