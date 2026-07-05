@@ -17,7 +17,9 @@ from commands import prompt_system
 from commands import prompt_session
 from commands.base import CommandContext
 
+
 completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+
 
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
