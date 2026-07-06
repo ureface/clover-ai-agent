@@ -30,8 +30,9 @@ class Memory:
             "session_prompt": "",
             "token_count": 0,
             "context_used": 0,
+            "distilled_count": 0,
             "context_limit": 256000,
-            "messages": []
+            "messages": [],
         }
 
         self.system_prompt = self.session.get("system_prompt", "")
@@ -100,6 +101,10 @@ class Memory:
 
     def get_history(self) -> list:
         return self.history
+
+    def distilled_count(self) -> int:
+        value = self.session.get("distilled_count", 0)
+        return value if isinstance(value, int) else 0
 
     def clear_history(self):
         self.history = [{"role": "system", "content": self.system_prompt}]
