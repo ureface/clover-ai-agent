@@ -106,5 +106,11 @@ class Memory:
         value = self.session.get("distilled_count", 0)
         return value if isinstance(value, int) else 0
 
+    def set_distilled_count(self, count: int) -> None:
+        self.session["distilled_count"] = count
+
+    def get_new_messages(self, distilled_count: int) -> list[dict]:
+        return self.history[distilled_count:]
+
     def clear_history(self):
         self.history = [{"role": "system", "content": self.system_prompt}]
