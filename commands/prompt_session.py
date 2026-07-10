@@ -1,7 +1,9 @@
 from commands.base import CommandContext
 
+
 TRIGGER = "/prompt-session"
 DESCRIPTION = "Displays the current prompt to the user, editable."
+
 
 def prompt_session_command(ctx: CommandContext):
     current = ctx.memory.session["session_prompt"]
