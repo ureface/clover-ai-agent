@@ -1,7 +1,9 @@
 from commands.base import CommandContext
 
+
 TRIGGER = "/retry"
 DESCRIPTION = "Resend the last user message to the agent"
+
 
 def retry_command(ctx: CommandContext):
     provider = ctx.provider
