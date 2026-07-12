@@ -4,9 +4,11 @@ from rich.console import Console
 from datetime import datetime
 from commands.base import CommandContext
 
+
 TRIGGER = "/status"
 DESCRIPTION = "Display current session info"
 console = Console()
+
 
 def format_date(raw: str) -> str:
     return datetime.fromisoformat(raw).strftime("%Y-%m-%d %H:%M")
