@@ -1,7 +1,9 @@
 from commands.base import CommandContext
 
+
 TRIGGER = "/model"
 DESCRIPTION = "Switch the active model"
+
 
 def model_command(ctx: CommandContext):
     provider = ctx.provider
