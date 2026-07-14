@@ -2,6 +2,7 @@ from commands.base import CommandContext
 from rich.panel import Panel
 from rich.console import Console
 
+
 TRIGGER = "/history"
 DESCRIPTION = "Display the conversation history for the current session"
 console = Console()
