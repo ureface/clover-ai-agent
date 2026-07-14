@@ -14,6 +14,7 @@ BLOCKED_COMMANDS = [
     re.compile(r"mv /* /dev/null"),
 ]
 
+
 def is_blocked_list(command: str) -> bool:
     is_blocked = any(regex.search(command) for regex in BLOCKED_COMMANDS)
     return is_blocked
