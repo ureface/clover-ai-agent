@@ -3,6 +3,7 @@ from prompt_toolkit import prompt
 from prompt_toolkit.completion import WordCompleter
 from agent.memory import Memory
 from tools.registry import ToolRegistry
+from agent import distillation
 from commands import session
 from commands import title
 from commands import status
@@ -23,6 +24,7 @@ completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-sess
 
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
+
     if not sessions:
         answer = input(
             "No one sessions is find. Would you like to create one? (y/n): "
@@ -92,6 +94,7 @@ def _is_complex_task(provider: BaseLLM, task: str) -> bool:
 def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry: ToolRegistry):
     _startup(memory, provider.model)
     prompt_system.prompt_system_command(ctx)
+
     while True:
         user_input = prompt("> ", completer = completer)
         if user_input.strip() == "":
@@ -147,7 +150,9 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         try:
             memory.add_message("user", user_input)
+
             if len(user_input.split()) > 4 and not user_input.startswith("/"):
+
                 if _is_complex_task(provider, user_input):
                     print("\033[2;37mPlanning...\033[0m")
                     _plan = _planning(provider, user_input)
@@ -155,14 +160,19 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
             tools = [t.params for t in registry.list()]
             response = provider.chat(memory.get_history(), tools=tools, stream=True)
+
             if response["type"] == "message":
                 memory.add_message("assistant", response["content"])
+                distillation.run_distillation(memory, provider)
+
             elif response["type"] == "tool_calls":
                 tool = registry.get(response["tool"])
                 result = tool.function(**response["arguments"])
                 memory.add_message("tool", str(result), tool_name=tool.name)
+
                 if result.get("returncode") == 1:
                     continue
+
                 try:
                     response = provider.chat(memory.get_history(), stream=True)
                 except ValueError as e:
@@ -172,6 +182,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                     else:
                         raise
                 memory.add_message("assistant", response["content"])
+                distillation.run_distillation(memory, provider)
 
         except KeyboardInterrupt:
             print("\nInterrupted.")
