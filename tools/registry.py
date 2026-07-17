@@ -10,6 +10,7 @@ class ToolRegistry:
 
     def get(self, name: str) -> Tool:
         tool = self._tools.get(name)
+
         if not tool:
             raise ValueError(f"Tool '{name}' not found")
         return tool
