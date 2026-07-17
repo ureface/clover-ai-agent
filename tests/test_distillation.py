@@ -1,5 +1,6 @@
 from agent.distillation import should_distill
 
+
 def test_should_distill():
     history = [
         {"role": "user", "content": "Hello"},
