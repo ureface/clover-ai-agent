@@ -11,9 +11,11 @@ def load_config():
     cfg = get_cfg()
 
     system_prompt = cfg.SYSTEM_PROMPT
+
     if os.path.exists(cfg.ROOT_PATH):
         with open(cfg.ROOT_PATH) as f:
             content = f.read().strip()
+
             if content:
                 system_prompt = content
 
