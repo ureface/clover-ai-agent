@@ -17,6 +17,7 @@ def run_shell(command: str):
         raise ValueError("Command not allowed")
 
     answer = input(f"Run command: '{command}'? (y/n): ").strip().lower()
+
     if answer.lower() != "y":
         return {"stdout": "", "stderr": "Command rejected by user.", "returncode": 1}
 
