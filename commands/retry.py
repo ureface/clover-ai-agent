@@ -18,6 +18,5 @@ def retry_command(ctx: CommandContext):
 
         if response["type"] == "message":
             ctx.memory.add_message("assistant", response["content"])
-
     else:
         print("Nothing to retry, you have zero messages in current session.")
