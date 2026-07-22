@@ -9,7 +9,6 @@ class Memory:
         self.system_prompt = system_prompt
         self.session = {}
         self.sessions_path = Path.home() / ".agentx" / "sessions"
-
         self.history.append({"role": "system", "content": self.system_prompt})
 
     def create_session(self, name: str = "", model: str = "", system_prompt: str = ""):
@@ -96,6 +95,7 @@ class Memory:
 
     def add_message(self, role: str, content: str, **kwargs):
         self.history.append({"role": role, "content": content, **kwargs})
+
         if self.session:
             self.session["last_active"] = datetime.now(timezone.utc).isoformat()
 
