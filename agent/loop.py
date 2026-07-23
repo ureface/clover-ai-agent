@@ -97,6 +97,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
     while True:
         user_input = prompt("> ", completer = completer)
+
         if user_input.strip() == "":
             continue
 
