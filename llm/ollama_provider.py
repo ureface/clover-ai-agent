@@ -15,6 +15,7 @@ class OllamaProvider(BaseLLM):
                 "messages": messages,
                 "stream": stream,
             }
+
             if tools:
                 payload["tools"] = tools
 
@@ -33,11 +34,13 @@ class OllamaProvider(BaseLLM):
                     if "error" in chunk:
                         raise ValueError(f"Ollama error: {chunk['error']}")
                     message = chunk["message"]
+
                     if "tool_calls" in message:
                         tool_call = message["tool_calls"][0]["function"]
                         return {"type": "tool_calls", "tool": tool_call["name"], "arguments": tool_call["arguments"]}
                     else:
                         message = message["content"]
+
                     if stream:
                         print(message, end="", flush=True)
 
