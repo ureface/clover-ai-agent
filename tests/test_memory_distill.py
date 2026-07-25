@@ -4,13 +4,11 @@ from agent.memory import Memory
 def test_distilled_count_returns_stored_value():
     memory = Memory()
     memory.session = {"distilled_count": 3}
-
     assert memory.distilled_count() == 3
 
 def test_distilled_count_defaults_when_missing():
     memory = Memory()
     memory.session = {}
-
     assert memory.distilled_count() == 0
 
 def test_set_distilled_count():
