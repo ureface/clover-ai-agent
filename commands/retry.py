@@ -14,6 +14,7 @@ def retry_command(ctx: CommandContext):
             ctx.memory.history.pop()
         print("/retry used — resending: ")
         print(last_user_message["content"])
+
         response = provider.chat(ctx.memory.get_history(), stream=True)
 
         if response["type"] == "message":
