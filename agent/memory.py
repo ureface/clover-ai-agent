@@ -69,6 +69,7 @@ class Memory:
 
     def list_sessions(self) -> list:
         sessions = []
+
         for f in self.sessions_path.glob("*.json"):
             try:
                 with open(f, "r") as file:
