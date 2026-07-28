@@ -24,7 +24,7 @@ def _render_facts(facts: list[str]) -> str:
     return "\n".join(f"- {fact}" for fact in facts)
 
 def parse_blocks(text: str) -> list[Block]:
-    parts = re.split(r'(<!-- session:(\w+) -->)', text)
+    parts = re.split(r'(<!-- session:([\w-]+) -->)', text)
     blocks = []
 
     for i in range(1, len(parts), 3):
@@ -63,7 +63,7 @@ def upsert(blocks: list[Block], new_block: Block, max_size: int) -> list[Block]:
     return updated
 
 def parse_preamble(text: str) -> str:
-    parts = re.split(r'(<!-- session:(\w+) -->)', text)
+    parts = re.split(r'(<!-- session:([\w-]+) -->)', text)
     return parts[0].strip()
 
 def render_root(preamble, blocks) -> str:
