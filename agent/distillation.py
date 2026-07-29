@@ -21,8 +21,10 @@ def run_distillation(memory, provider):
     previous_block = next((b for b in existing_blocks if b.session_id == session_id), None)
 
     new_messages = memory.get_new_messages(memory.distilled_count())
+
     if not new_messages:
         return
+
     try:
         raw = call_distill(provider, previous_block, new_messages)
         new_block = parse_distillation(raw, session_id)
@@ -33,6 +35,7 @@ def run_distillation(memory, provider):
     updated_blocks = upsert(existing_blocks, new_block, max_size=6)
 
     preamble = memory.system_prompt
+
     with open(cfg.ROOT_PATH, "w") as f:
         f.write(render_root(preamble, updated_blocks))
 
@@ -72,6 +75,7 @@ def build_distill_prompt(previous_block: Block | None, new_messages: list[dict])
 def call_distill(provider, previous_block, new_messages):
     messages = build_distill_prompt(previous_block, new_messages)
     response = provider.chat(messages)
+
     return response["content"]
 
 def parse_distillation(raw: str, session_id: str) -> Block:
