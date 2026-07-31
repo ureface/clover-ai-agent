@@ -1,5 +1,6 @@
 import os
 
+
 def get_cfg():
     try:
         import config.config_local as cfg
