@@ -16,6 +16,7 @@ def _render_block(block: Block) -> str:
     marker = f"<!-- session:{block.session_id} -->"
     header = f"### {block.title}"
     parts = [marker, header, _render_facts(block.facts)]
+
     if block.open_thread:
         parts.append(f"Open: {block.open_thread}")
     return "\n\n".join(parts)
