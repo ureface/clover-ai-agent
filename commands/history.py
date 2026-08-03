@@ -11,6 +11,7 @@ console = Console()
 def history_command(ctx: CommandContext):
     labels = {"user": "You", "assistant": "Agent"}
     lines = []
+
     for message in ctx.memory.get_history():
         if message["role"] == "system":
             continue
