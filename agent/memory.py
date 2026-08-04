@@ -15,7 +15,6 @@ class Memory:
         self.history = [{"role": "system", "content": system_prompt}]
         session_id = str(uuid.uuid4())
         self.sessions_path.mkdir(parents=True, exist_ok=True)
-
         session_count = len(list(self.sessions_path.glob("*.json")))
         default_name = f"Session #{session_count + 1}"
 
@@ -44,7 +43,6 @@ class Memory:
 
     def save_session(self):
         self.session["messages"] = self.history
-
         session_path = self.sessions_path / f"{self.session['session_id']}.json"
         with open(session_path, "w") as f:
             json.dump(self.session, f, indent=4)
@@ -69,7 +67,6 @@ class Memory:
 
     def list_sessions(self) -> list:
         sessions = []
-
         for f in self.sessions_path.glob("*.json"):
             try:
                 with open(f, "r") as file:
@@ -96,7 +93,6 @@ class Memory:
 
     def add_message(self, role: str, content: str, **kwargs):
         self.history.append({"role": role, "content": content, **kwargs})
-
         if self.session:
             self.session["last_active"] = datetime.now(timezone.utc).isoformat()
 
