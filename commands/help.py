@@ -11,6 +11,7 @@ console = Console()
 
 def help_command():
     lines = []
+
     for cmd in COMMANDS:
         cmd_trigger = cmd.TRIGGER
         cmd_desc = cmd.DESCRIPTION
