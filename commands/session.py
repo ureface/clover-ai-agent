@@ -21,7 +21,6 @@ def session_command(memory: Memory):
         print("List of you're sessions:")
         for index, session in enumerate(sessions, 1):
             print(f"{index}. {session['name']}")
-
         try:
             print(f"{len(sessions)} session(s) found.")
             pick_session = int(input("Enter the number of the session you want to switch to: ")) - 1
@@ -52,7 +51,6 @@ def session_command(memory: Memory):
         print("List of you're sessions, which one you want to delete:")
         for index, session in enumerate(sessions, 1):
             print(f"{index}. {session['name']}")
-
         try:
             print(f"{len(sessions)} session(s) found.")
             pick_session_to_delete = int(input("Enter the number of the session you want to delete: ")) - 1
