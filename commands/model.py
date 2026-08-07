@@ -12,7 +12,6 @@ def model_command(ctx: CommandContext):
 
     for index, model in enumerate(models, 1):
         print(f"{index}. {model}")
-
     try:
         print(f"{len(models) + 1}. Exit")
         choice = int(input("Enter the number of the model you want to switch to: ")) - 1
