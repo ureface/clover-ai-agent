@@ -44,6 +44,7 @@ class Memory:
     def save_session(self):
         self.session["messages"] = self.history
         session_path = self.sessions_path / f"{self.session['session_id']}.json"
+
         with open(session_path, "w") as f:
             json.dump(self.session, f, indent=4)
 
