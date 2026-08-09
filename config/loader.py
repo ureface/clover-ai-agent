@@ -11,7 +11,6 @@ def get_cfg():
 
 def load_config():
     cfg = get_cfg()
-
     system_prompt = cfg.SYSTEM_PROMPT
 
     if os.path.exists(cfg.ROOT_PATH):
