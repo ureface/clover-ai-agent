@@ -24,9 +24,7 @@ class OllamaProvider(BaseLLM):
                 json=payload,
                 stream=stream
             )
-
             full = ""
-
             for line in response.iter_lines():
                 if line:
                     chunk = json.loads(line)
