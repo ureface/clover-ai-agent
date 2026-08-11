@@ -47,6 +47,7 @@ class OllamaProvider(BaseLLM):
 
                     if chunk.get("done"):
                         break
+
             if stream:
                 print()
             return {"type": "message", "content": full}
