@@ -13,7 +13,6 @@ class ToolRegistry:
 
         if not tool:
             raise ValueError(f"Tool '{name}' not found")
-
         return tool
 
     def list(self) -> list[Tool]:
