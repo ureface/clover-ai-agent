@@ -6,7 +6,6 @@ def get_cfg():
         import config.config_local as cfg
     except ImportError:
         import config.settings as cfg
-
     return cfg
 
 def load_config():
@@ -19,5 +18,4 @@ def load_config():
 
             if content:
                 system_prompt = content
-
     return cfg.MODEL, cfg.BASE_URL, system_prompt
