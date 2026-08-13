@@ -26,9 +26,7 @@ def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
 
     if not sessions:
-        answer = input(
-            "No one sessions is find. Would you like to create one? (y/n): "
-        ).strip()
+        answer = input("No one sessions is find. Would you like to create one? (y/n): ").strip()
 
         if answer.lower() == "y":
             session_name = input("Enter a name for the session: ")
@@ -38,9 +36,7 @@ def _startup(memory: Memory, model: str) -> None:
             raise SystemExit
 
     else:
-        answer = input(
-            "Resume the previous session? (y/n): "
-        ).strip()
+        answer = input("Resume the previous session? (y/n): ").strip()
 
         if answer.lower() == "y":
             for i, session in enumerate(sessions, 1):
