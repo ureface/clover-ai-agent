@@ -149,7 +149,6 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
             memory.add_message("user", user_input)
 
             if len(user_input.split()) > 4 and not user_input.startswith("/"):
-
                 if _is_complex_task(provider, user_input):
                     print("\033[2;37mPlanning...\033[0m")
                     _plan = _planning(provider, user_input)
