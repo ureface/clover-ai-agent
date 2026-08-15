@@ -9,7 +9,6 @@ TRIGGER = "/status"
 DESCRIPTION = "Display current session info"
 console = Console()
 
-
 def format_date(raw: str) -> str:
     return datetime.fromisoformat(raw).strftime("%Y-%m-%d %H:%M")
 
