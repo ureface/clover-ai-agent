@@ -5,7 +5,6 @@ from config.loader import get_cfg
 
 cfg = get_cfg()
 
-
 def run_distillation(memory, provider):
     if not should_distill(memory.get_history(), cfg.MIN_USER_MESSAGES):
         return
