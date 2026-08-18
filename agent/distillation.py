@@ -34,10 +34,8 @@ def run_distillation(memory, provider):
     updated_blocks = upsert(existing_blocks, new_block, max_size=6)
 
     preamble = memory.system_prompt
-
     with open(cfg.ROOT_PATH, "w") as f:
         f.write(render_root(preamble, updated_blocks))
-
     memory.set_distilled_count(len(memory.get_history()))
 
 def should_distill(history: list[dict], min_user_messages: int) -> bool:
