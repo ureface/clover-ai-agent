@@ -18,7 +18,6 @@ def run_distillation(memory, provider):
     existing_blocks = parse_blocks(content) if content else []
     session_id = memory.session.get("session_id", "")
     previous_block = next((b for b in existing_blocks if b.session_id == session_id), None)
-
     new_messages = memory.get_new_messages(memory.distilled_count())
 
     if not new_messages:
@@ -32,7 +31,6 @@ def run_distillation(memory, provider):
         return
 
     updated_blocks = upsert(existing_blocks, new_block, max_size=6)
-
     preamble = memory.system_prompt
     with open(cfg.ROOT_PATH, "w") as f:
         f.write(render_root(preamble, updated_blocks))
@@ -61,7 +59,6 @@ def build_distill_prompt(previous_block: Block | None, new_messages: list[dict])
         prior_text = "No previous summary."
 
     convo_text = "\n".join(f"{m['role']}: {m['content']}" for m in new_messages)
-
     user = f"Previous summary:\n{prior_text}\n\nNew messages:\n{convo_text}"
 
     return [
