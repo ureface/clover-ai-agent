@@ -21,7 +21,6 @@ from commands.base import CommandContext
 
 completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
-
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
 
@@ -43,7 +42,6 @@ def _startup(memory: Memory, model: str) -> None:
                 print(f"({i}) {session['name']} | {session['preview'][:40]}")
 
             attempts = 0
-
             while attempts < 2:
                 try:
                     choice = int(input("Choice: ")) - 1
