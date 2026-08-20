@@ -4,7 +4,6 @@ from agent.memory import Memory
 TRIGGER = "/session"
 DESCRIPTION = "Open, switch, or delete sessions"
 
-
 def session_command(memory: Memory):
     sessions = memory.list_sessions()
 
