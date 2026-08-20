@@ -8,7 +8,6 @@ COMMANDS = [model, session, prompt_session, prompt_system, status, title, histor
 DESCRIPTION = "Show all available commands and their descriptions"
 console = Console()
 
-
 def help_command():
     lines = []
 
