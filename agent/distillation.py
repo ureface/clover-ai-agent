@@ -69,7 +69,6 @@ def build_distill_prompt(previous_block: Block | None, new_messages: list[dict])
 def call_distill(provider, previous_block, new_messages):
     messages = build_distill_prompt(previous_block, new_messages)
     response = provider.chat(messages)
-
     return response["content"]
 
 def parse_distillation(raw: str, session_id: str) -> Block:
