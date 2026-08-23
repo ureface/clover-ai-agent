@@ -14,7 +14,6 @@ def _save_global_prompt(new_prompt: str, blocks: list[Block]):
     with open(ROOT_PATH, "w") as f:
         f.write(render_root(new_prompt, blocks))
 
-
 def _edit_prompt(ctx: CommandContext):
     new_prompt = input("Enter the new system prompt: ").strip()
 
@@ -31,7 +30,6 @@ def _edit_prompt(ctx: CommandContext):
 
         _save_global_prompt(new_prompt, blocks)
         print(f"System prompt updated to: {new_prompt}")
-
 
 def prompt_system_command(ctx: CommandContext):
     root = ctx.memory.system_prompt
