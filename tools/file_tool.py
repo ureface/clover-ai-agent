@@ -31,3 +31,139 @@ def read_file(path: str):
         return {"stdout": "", "stderr": f"'{path}' is not a valid text (binary?)", "returncode": 1}
 
     return {"stdout": content, "stderr": "", "returncode": 0}
+
+def create_file(path: str, content: str = ""):
+    resolved = _resolved_safe_path(path)
+
+    if resolved.exists():
+        return {"stdout": "", "stderr": f"'{path}' already exists", "returncode": 1}
+
+    answer = input(f"Create file '{path}'? (y/n): ").strip().lower()
+
+    if answer != "y":
+        return {"stdout": "", "stderr": "File creation rejected by user.", "returncode": 1}
+
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(resolved, "w") as f:
+        f.write(content)
+
+    return {"stdout": f"File '{path}' created.", "stderr": "", "returncode": 0}
+
+def edit_file(path: str, new_content: str = ""):
+    resolved = _resolved_safe_path(path)
+
+    if not resolved.exists():
+        return {"stdout": "", "stderr": f"File '{path}' does not exist", "returncode": 1}
+
+    current_content = resolved.read_text()
+
+    print(f"Current content of '{path}':")
+    print(current_content)
+
+    if new_content == "":
+        new_content = input(f"Write the new content for '{path}': ")
+
+    while len(new_content) > MAX_FILE_SIZE:
+        print(
+            f"File content is bigger than {MAX_FILE_SIZE} characters."
+        )
+
+        new_content = input(
+            f"Write the new content for '{path}': "
+        )
+
+    print("\nNew content:")
+    print(new_content)
+
+    answer = input(
+        f"Confirm changes for this file '{path}'? (y/n): "
+    ).strip().lower()
+
+    if answer != "y":
+        return {
+            "stdout": "",
+            "stderr": "File edit rejected by user.",
+            "returncode": 1
+        }
+
+    with open(resolved, "w") as f:
+        f.write(new_content)
+
+    return {
+        "stdout": f"File '{path}' edited.",
+        "stderr": "",
+        "returncode": 0
+    }
+
+READ_FILE_TOOL = Tool(
+    name="read_file",
+    function=read_file,
+    description="Read the contents of a text file.",
+    params={
+        "type":"function",
+        "function":{
+            "name":"read_file",
+            "description":"Read the contents of a text file.",
+            "parameters":{
+                "type":"object",
+                "properties":{
+                    "path":{
+                        "type":"string"
+                    }
+                },
+                "required":["path"]
+            }
+        }
+    }
+)
+
+CREATE_FILE_TOOL = Tool(
+    name="create_file",
+    function=create_file,
+    description="Create a new file with the given content. Fails if the file already exists.",
+    params={
+        "type":"function",
+        "function":{
+            "name":"create_file",
+            "description":"Create a new file with the given content. Fails if the file already exists.",
+            "parameters":{
+                "type":"object",
+                "properties":{
+                    "path":{
+                        "type":"string"
+                    },
+                    "content":{
+                        "type":"string"
+                    }
+                },
+                "required":["path", "content"]
+            }
+        }
+    }
+)
+
+EDIT_FILE_TOOL = Tool(
+    name="edit_file",
+    function=edit_file,
+    description="Can edit current opened file.",
+    params={
+        "type":"function",
+        "function":{
+            "name":"edit_file",
+            "description":"Can edit current opened file.",
+            "parameters":{
+                "type":"object",
+                "properties":{
+                    "path":{
+                        "type":"string"
+                    },
+                    "new_content":{
+                        "type":"string"
+                    }
+                },
+                "required": ["path", "new_content"]
+            }
+        }
+    }
+)
