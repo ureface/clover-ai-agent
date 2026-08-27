@@ -8,6 +8,7 @@ from commands import session
 from commands import title
 from commands import status
 from commands import history
+from commands import file
 from commands import retry
 from commands import clear
 from commands import save
@@ -19,7 +20,7 @@ from commands import prompt_session
 from commands.base import CommandContext
 
 
-completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/file", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
@@ -109,6 +110,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(prompt_session.TRIGGER):
             prompt_session.prompt_session_command(ctx)
+            continue
+
+        if user_input.lower().startswith(file.TRIGGER):
+            file.file_command(ctx, user_input)
             continue
 
         if user_input.lower().startswith(retry.TRIGGER):
