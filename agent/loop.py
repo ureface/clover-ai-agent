@@ -113,7 +113,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
             continue
 
         if user_input.lower().startswith(file.TRIGGER):
-            file.file_command(ctx, user_input)
+            file.file_command(user_input)
             continue
 
         if user_input.lower().startswith(retry.TRIGGER):
