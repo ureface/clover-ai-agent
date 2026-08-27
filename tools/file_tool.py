@@ -56,6 +56,9 @@ def edit_file(path: str, new_content: str = ""):
     if not resolved.exists():
         return {"stdout": "", "stderr": f"File '{path}' does not exist", "returncode": 1}
 
+    if not resolved.is_file():
+        return {"stdout": "", "stderr": f"'{path}' is not a file", "returncode": 1}
+
     current_content = resolved.read_text()
 
     print(f"Current content of '{path}':")
@@ -64,14 +67,8 @@ def edit_file(path: str, new_content: str = ""):
     if new_content == "":
         new_content = input(f"Write the new content for '{path}': ")
 
-    while len(new_content) > MAX_FILE_SIZE:
-        print(
-            f"File content is bigger than {MAX_FILE_SIZE} characters."
-        )
-
-        new_content = input(
-            f"Write the new content for '{path}': "
-        )
+    if len(new_content.encode("utf-8")) > MAX_FILE_SIZE:
+        return {"stdout": "", "stderr": f"'{path}' exceeds max size of {MAX_FILE_SIZE} bytes", "returncode": 1}
 
     print("\nNew content:")
     print(new_content)
@@ -87,8 +84,15 @@ def edit_file(path: str, new_content: str = ""):
             "returncode": 1
         }
 
-    with open(resolved, "w") as f:
-        f.write(new_content)
+    try:
+        with open(resolved, "w") as f:
+            f.write(new_content)
+    except ValueError as e:
+        return {
+            "stdout": "",
+            "stderr": str(e),
+            "returncode": 1
+        }
 
     return {
         "stdout": f"File '{path}' edited.",
@@ -151,7 +155,7 @@ EDIT_FILE_TOOL = Tool(
         "type":"function",
         "function":{
             "name":"edit_file",
-            "description":"Can edit current opened file.",
+            "description":"Can edit opened file.",
             "parameters":{
                 "type":"object",
                 "properties":{
