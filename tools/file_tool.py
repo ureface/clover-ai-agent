@@ -32,23 +32,6 @@ def read_file(path: str):
 
     return {"stdout": content, "stderr": "", "returncode": 0}
 
-def create_file(path: str, content: str = ""):
-    resolved = _resolved_safe_path(path)
-
-    if resolved.exists():
-        return {"stdout": "", "stderr": f"'{path}' already exists", "returncode": 1}
-
-    answer = input(f"Create file '{path}'? (y/n): ").strip().lower()
-
-    if answer != "y":
-        return {"stdout": "", "stderr": "File creation rejected by user.", "returncode": 1}
-
-    resolved.parent.mkdir(parents=True, exist_ok=True)
-
-    with open(resolved, "w") as f:
-        f.write(content)
-
-    return {"stdout": f"File '{path}' created.", "stderr": "", "returncode": 0}
 
 def edit_file(path: str, new_content: str = ""):
     resolved = _resolved_safe_path(path)
@@ -122,30 +105,6 @@ READ_FILE_TOOL = Tool(
     }
 )
 
-CREATE_FILE_TOOL = Tool(
-    name="create_file",
-    function=create_file,
-    description="Create a new file with the given content. Fails if the file already exists.",
-    params={
-        "type":"function",
-        "function":{
-            "name":"create_file",
-            "description":"Create a new file with the given content. Fails if the file already exists.",
-            "parameters":{
-                "type":"object",
-                "properties":{
-                    "path":{
-                        "type":"string"
-                    },
-                    "content":{
-                        "type":"string"
-                    }
-                },
-                "required":["path", "content"]
-            }
-        }
-    }
-)
 
 EDIT_FILE_TOOL = Tool(
     name="edit_file",
