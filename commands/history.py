@@ -7,7 +7,6 @@ TRIGGER = "/history"
 DESCRIPTION = "Display the conversation history for the current session"
 console = Console()
 
-
 def history_command(ctx: CommandContext):
     labels = {"user": "You", "assistant": "Agent"}
     lines = []
