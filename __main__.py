@@ -6,7 +6,7 @@ from agent.loop import agent_loop
 from commands.base import CommandContext
 from tools.registry import ToolRegistry
 from tools.shell import SHELL_TOOL
-from tools.file_tool import READ_FILE_TOOL, CREATE_FILE_TOOL, EDIT_FILE_TOOL
+from tools.file_tool import READ_FILE_TOOL, EDIT_FILE_TOOL
 from config.loader import load_config
 from llm.ollama_provider import OllamaProvider
 
@@ -17,7 +17,6 @@ if __name__ == "__main__":
     registry = ToolRegistry()
     registry.register(SHELL_TOOL)
     registry.register(READ_FILE_TOOL)
-    registry.register(CREATE_FILE_TOOL)
     registry.register(EDIT_FILE_TOOL)
     ctx = CommandContext(memory=memory, provider=provider)
     agent_loop(ctx=ctx, memory=memory, registry=registry, provider=provider)
