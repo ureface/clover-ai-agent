@@ -1,4 +1,4 @@
-from tools.file_tool import read_file, create_file, edit_file
+from tools.file_tool import read_file, edit_file
 
 
 TRIGGER = "/file"
@@ -12,7 +12,10 @@ def file_command(user_input: str):
 
     path = parts[1]
 
-    action = input("Action (edit): ").strip().lower()
+    action = input("Action (read/edit): ").strip().lower()
+
+    if action == "read":
+        return read_file(path)
 
     if action == "edit":
         return edit_file(path)
