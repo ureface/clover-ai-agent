@@ -139,3 +139,57 @@ def test_edit_file_directory(monkeypatch, tmp_path):
     )
 
     assert result["returncode"] == 1
+
+def test_delete_file(monkeypatch, tmp_path):
+    monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
+
+    test_file = tmp_path / "hello.txt"
+    test_file.write_text("content", encoding="utf-8")
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: "y",
+    )
+
+    result = file_tool.delete_file("hello.txt")
+
+    assert result["returncode"] == 0
+    assert not test_file.exists()
+
+
+def test_delete_file_rejected(monkeypatch, tmp_path):
+    monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
+
+    test_file = tmp_path / "hello.txt"
+    test_file.write_text("content", encoding="utf-8")
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: "n",
+    )
+
+    result = file_tool.delete_file("hello.txt")
+
+    assert result["returncode"] == 1
+    assert "cancelled" in result["stderr"]
+    assert test_file.exists()
+
+
+def test_delete_file_does_not_exist(monkeypatch, tmp_path):
+    monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
+
+    result = file_tool.delete_file("missing.txt")
+
+    assert result["returncode"] == 1
+    assert "does not exist" in result["stderr"]
+
+
+def test_delete_file_directory(monkeypatch, tmp_path):
+    monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
+
+    (tmp_path / "folder").mkdir()
+
+    result = file_tool.delete_file("folder")
+
+    assert result["returncode"] == 1
+    assert "is not a file" in result["stderr"]
