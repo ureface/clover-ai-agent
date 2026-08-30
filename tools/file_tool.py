@@ -83,6 +83,28 @@ def edit_file(path: str, new_content: str = ""):
         "returncode": 0
     }
 
+def delete_file(path: str):
+    resolved = _resolved_safe_path(path)
+
+    if not resolved.exists():
+        return {"stdout": "", "stderr": f"File '{path}' does not exist", "returncode": 1}
+
+    if not resolved.is_file():
+       return {"stdout": "", "stderr": f"'{path}' is not a file", "returncode": 1}
+
+    answer = input(f"Are you sure you want to delete '{path}'? (y/n): ")
+
+    if answer.lower() != "y":
+        return {"stdout": "", "stderr": "File deletion cancelled.", "returncode": 1}
+
+    try:
+        resolved.unlink()
+    except OSError as e:
+        return {"stdout": "", "stderr": str(e), "returncode": 1}
+
+    return {"stdout": f"File '{path}' deleted.", "stderr": "", "returncode": 0}
+
+
 READ_FILE_TOOL = Tool(
     name="read_file",
     function=read_file,
@@ -126,6 +148,29 @@ EDIT_FILE_TOOL = Tool(
                     }
                 },
                 "required": ["path", "new_content"]
+            }
+        }
+    }
+)
+
+
+DELETE_FILE_TOOL = Tool(
+    name="delete_file",
+    function=delete_file,
+    description="Delete a file.",
+    params={
+        "type":"function",
+        "function":{
+            "name":"delete_file",
+            "description":"Delete a file.",
+            "parameters":{
+                "type":"object",
+                "properties":{
+                    "path":{
+                        "type":"string"
+                    }
+                },
+                "required":["path"]
             }
         }
     }
