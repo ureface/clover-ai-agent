@@ -26,6 +26,45 @@ def test_resolved_safe_path_blocks_absolute_path(monkeypatch, tmp_path):
     with pytest.raises(ValueError):
         file_tool._resolved_safe_path(str(outside))
 
+def test_create_file(monkeypatch, tmp_path):
+    monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: "y",
+    )
+
+    result = file_tool.create_file("hello.txt", "Hello!")
+
+    assert result["returncode"] == 0
+    assert (tmp_path / "hello.txt").read_text() == "Hello!"
+
+
+def test_create_file_rejected(monkeypatch, tmp_path):
+    monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
+
+    monkeypatch.setattr(
+        "builtins.input",
+        lambda _: "n",
+    )
+
+    result = file_tool.create_file("hello.txt", "Hello!")
+
+    assert result["returncode"] == 1
+    assert "rejected" in result["stderr"]
+    assert not (tmp_path / "hello.txt").exists()
+
+
+def test_create_file_already_exists(monkeypatch, tmp_path):
+    monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
+
+    (tmp_path / "hello.txt").write_text("old", encoding="utf-8")
+
+    result = file_tool.create_file("hello.txt", "new")
+
+    assert result["returncode"] == 1
+    assert "already exists" in result["stderr"]
+
 
 def test_read_file(monkeypatch, tmp_path):
     monkeypatch.setattr(file_tool, "PROJECT_ROOT", tmp_path)
