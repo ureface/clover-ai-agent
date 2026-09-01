@@ -4,7 +4,6 @@ from commands.base import CommandContext
 TRIGGER = "/retry"
 DESCRIPTION = "Resend the last user message to the agent"
 
-
 def retry_command(ctx: CommandContext):
     provider = ctx.provider
     last_user_message = next((m for m in reversed(ctx.memory.history) if m["role"] == "user"), None)
