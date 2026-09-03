@@ -25,6 +25,8 @@ class OllamaProvider(BaseLLM):
                 stream=stream
             )
             full = ""
+            token_count = 0
+
             for line in response.iter_lines():
                 if line:
                     chunk = json.loads(line)
@@ -52,11 +54,12 @@ class OllamaProvider(BaseLLM):
                     full += message
 
                     if chunk.get("done"):
+                        token_count = chunk.get("prompt_eval_count", 0) + chunk.get("eval_count", 0)
                         break
 
             if stream:
                 print()
-            return {"type": "message", "content": full}
+            return {"type": "message", "content": full, "token_count": token_count}
 
         except requests.exceptions.ConnectionError:
             raise ConnectionError("Response not received from server")
