@@ -161,6 +161,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                     print("\033[2;37mPlanning...\033[0m")
                     _plan = _planning(provider, user_input)
                     memory.add_message("assistant", _plan["content"])
+                    memory.session["token_count"] += _plan["token_count"]
 
             tools = [t.params for t in registry.list()]
             response = provider.chat(memory.get_history(), tools=tools, stream=True)
@@ -168,6 +169,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
             if response["type"] == "message":
                 memory.add_message("assistant", response["content"])
                 distillation.run_distillation(memory, provider)
+                memory.session["token_count"] += response["token_count"]
 
             elif response["type"] == "tool_calls":
                 tool = registry.get(response["tool"])
@@ -187,6 +189,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                         raise
                 memory.add_message("assistant", response["content"])
                 distillation.run_distillation(memory, provider)
+                memory.session["token_count"] += response["token_count"]
 
         except KeyboardInterrupt:
             print("\nInterrupted.")
