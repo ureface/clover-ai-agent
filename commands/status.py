@@ -24,5 +24,6 @@ def status_command(ctx: CommandContext):
     table.add_row("Model", str(session_status["model"]))
     table.add_row("Created", format_date(str(session_status["created_at"])))
     table.add_row("Last Active", format_date(str(session_status["last_active"])))
+    table.add_row("Context Window", f"{session_status['token_count']}/{session_status['context_limit']}")
 
     console.print(Panel(table, title="Session Status", border_style="salmon1"))
