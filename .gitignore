@@ -1,6 +1,7 @@
 *.env
 .env.*
 config_local.py
+AGENT_MEMORY.md
 
 memory.json
 sessions/
