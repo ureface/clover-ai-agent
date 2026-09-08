@@ -18,10 +18,11 @@ from commands import quit
 from commands import help
 from commands import prompt_system
 from commands import prompt_session
+from commands import permissions
 from commands.base import CommandContext
 
 
-completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/file", "/tools", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/file", "/tools", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
 def _startup(memory: Memory, model: str) -> None:
     sessions = memory.list_sessions()
@@ -119,6 +120,11 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(list_tools.TRIGGER):
             list_tools.list_tools_command(registry)
+            continue
+
+        if user_input.lower().startswith(permissions.TRIGGER):
+            args = user_input[len(permissions.TRIGGER):].strip()
+            permissions.permissions_command(args)
             continue
 
         if user_input.lower().startswith(retry.TRIGGER):
