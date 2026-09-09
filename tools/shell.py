@@ -1,11 +1,7 @@
 import subprocess
+
 from tools.base import Tool
-from .approval import is_blocked_list
-
-
-def is_allowed_list(command: str) -> bool:
-    is_allowed = ["ls", "pwd", "cat", "head", "tail", "find", "grep", "wc", "mkdir", "touch", "cp", "mv", "python3", "node", "npm", "echo", "env", "which", "whoami", "df", "du", "ps", "sed", "awk", "sort", "uniq", "cut"]
-    return command.split()[0] in is_allowed
+from tools.approval import is_allowed_list, is_blocked_list
 
 def run_shell(command: str):
     if is_blocked_list(command):
