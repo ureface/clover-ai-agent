@@ -24,7 +24,9 @@ from commands.base import CommandContext
 
 completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/file", "/tools", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
-def _startup(memory: Memory, model: str) -> None:
+def _startup(ctx: CommandContext) -> None:
+    memory = ctx.memory
+    model = ctx.provider.model
     sessions = memory.list_sessions()
 
     if not sessions:
@@ -89,7 +91,7 @@ def _is_complex_task(provider: BaseLLM, task: str) -> bool:
 
 
 def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry: ToolRegistry):
-    _startup(memory, provider.model)
+    _startup(ctx)
     prompt_system.prompt_system_command(ctx)
 
     while True:
@@ -163,18 +165,18 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
             memory.add_message("user", user_input)
 
             if len(user_input.split()) > 4 and not user_input.startswith("/"):
-                if _is_complex_task(provider, user_input):
+                if _is_complex_task(ctx.provider, user_input):
                     print("\033[2;37mPlanning...\033[0m")
-                    _plan = _planning(provider, user_input)
+                    _plan = _planning(ctx.provider, user_input)
                     memory.add_message("assistant", _plan["content"])
                     memory.session["token_count"] += _plan["token_count"]
 
             tools = [t.params for t in registry.list()]
-            response = provider.chat(memory.get_history(), tools=tools, stream=True)
+            response = ctx.provider.chat(memory.get_history(), tools=tools, stream=True)
 
             if response["type"] == "message":
                 memory.add_message("assistant", response["content"])
-                distillation.run_distillation(memory, provider)
+                distillation.run_distillation(memory, ctx.provider)
                 memory.session["token_count"] += response["token_count"]
 
             elif response["type"] == "tool_calls":
@@ -186,15 +188,15 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                     continue
 
                 try:
-                    response = provider.chat(memory.get_history(), stream=True)
+                    response = ctx.provider.chat(memory.get_history(), stream=True)
                 except ValueError as e:
                     if "does not support tools" in str(e):
                         print("\033[2;37mModel doesn't support tools, retrying without tools...\033[0m")
-                        response = provider.chat(memory.get_history(), stream=True)
+                        response = ctx.provider.chat(memory.get_history(), stream=True)
                     else:
                         raise
                 memory.add_message("assistant", response["content"])
-                distillation.run_distillation(memory, provider)
+                distillation.run_distillation(memory, ctx.provider)
                 memory.session["token_count"] += response["token_count"]
 
         except KeyboardInterrupt:
