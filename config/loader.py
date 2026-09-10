@@ -18,4 +18,4 @@ def load_config():
 
             if content:
                 system_prompt = content
-    return cfg.MODEL, cfg.BASE_URL, system_prompt
+    return cfg.MODEL, cfg.BASE_URL, cfg.API_KEY, system_prompt
