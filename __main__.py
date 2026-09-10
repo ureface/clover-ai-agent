@@ -11,7 +11,7 @@ from config.loader import load_config
 from llm.ollama_provider import OllamaProvider
 
 if __name__ == "__main__":
-    model, base_url, system_prompt = load_config()
+    model, base_url, api_key, system_prompt = load_config()
     memory = Memory(system_prompt=system_prompt)
     provider = OllamaProvider(model=model, base_url=base_url)
     registry = ToolRegistry()
