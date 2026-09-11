@@ -19,10 +19,11 @@ from commands import help
 from commands import prompt_system
 from commands import prompt_session
 from commands import permissions
+from commands import provider as provider_cmd
 from commands.base import CommandContext
 
 
-completer = WordCompleter(["/model", "/session", "/prompt-system", "/prompt-session", "/file", "/tools", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+completer = WordCompleter(["/provider", "/model", "/session", "/prompt-system", "/prompt-session", "/file", "/tools", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
 def _startup(ctx: CommandContext) -> None:
     memory = ctx.memory
@@ -159,6 +160,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(model.TRIGGER):
             model.model_command(ctx)
+            continue
+
+        if user_input.lower().startswith(provider_cmd.TRIGGER):
+            provider_cmd.provider_command(ctx)
             continue
 
         try:
