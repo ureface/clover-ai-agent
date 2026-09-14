@@ -1,4 +1,5 @@
-import re, json
+from tools.shell import SHELL_TOOL
+import re, json, shlex
 from pathlib import Path
 
 DEFAULT_ALLOWED_COMMANDS = ["ls", "pwd", "cat", "head", "tail", "find", "grep", "wc", "mkdir", "touch", "cp", "mv", "python3", "node", "npm", "echo", "env", "which", "whoami", "df", "du", "ps", "sed", "awk", "sort", "uniq", "cut"]
@@ -15,6 +16,8 @@ BLOCKED_COMMANDS = [
     re.compile(r"fork bomb: :(){ :|:& };:"),
     re.compile(r"mv /* /dev/null"),
 ]
+
+SHELL_SPLIT_RE = re.compile(r"&&|\|\||[;&|]")
 
 ALLOWED_COMMANDS = set(DEFAULT_ALLOWED_COMMANDS)
 PAUSED_COMMANDS: set = set()
@@ -41,12 +44,50 @@ def _save():
     ))
     return CONFIG_PATH
 
+def _split_commands(commands: str) -> list[str]:
+    return [part.strip() for part in SHELL_SPLIT_RE.split(commands) if part.strip()]
+
 def is_allowed_list(command: str) -> bool:
-    tokens = command.split()
-    if not tokens:
+    sub_commands = _split_commands(command)
+    if not sub_commands:
         return False
-    return tokens[0] in ALLOWED_COMMANDS and tokens[0] not in PAUSED_COMMANDS
+
+    for sub in sub_commands:
+        try:
+            tokens = shlex.split(sub)
+        except ValueError:
+            return False
+
+        if not tokens:
+            return False
+
+        head = tokens[0]
+        if head not in ALLOWED_COMMANDS or head in PAUSED_COMMANDS:
+            return False
+
+    return True
 
 def is_blocked_list(command: str) -> bool:
-    is_blocked = any(regex.search(command) for regex in BLOCKED_COMMANDS)
-    return is_blocked
+    if any(regex.search(command) for regex in BLOCKED_COMMANDS):
+        return True
+
+    sub_commands = _split_commands(command)
+    for sub in sub_commands:
+        try:
+            tokens = shlex.split(sub)
+        except ValueError:
+            return True
+
+        if tokens and tokens[0] in REMOVED_COMMANDS:
+            return True
+
+    return False
+
+
+
+
+
+
+# def is_blocked_list(command: str) -> bool:
+#     is_blocked = any(regex.search(command) for regex in BLOCKED_COMMANDS)
+#     return is_blocked
