@@ -37,68 +37,74 @@ class OpenAIProvider(BaseLLM):
                 raise ValueError(f"OpenAI error: {response.text}")
 
             if not stream:
-                data = response.json()
-                choice = data["choices"][0]
-                message = choice["message"]
+                return self._parse_non_streaming(response)
 
-                if message.get("tool_calls"):
-                    call = message["tool_calls"][0]["function"]
-                    return {"type": "tool_calls", "tool": call["name"], "arguments": json.loads(call["arguments"])}
-
-                return {
-                    "type": "message",
-                    "content": message.get("content", ""),
-                    "token_count": data.get("usage", {}).get("total_tokens", 0)
-                }
-
-            full = ""
-            token_count = 0
-            tool_call_name = None
-            tool_call_args = ""
-
-            for line in response.iter_lines():
-                if not line:
-                    continue
-
-                line = line.decode("utf-8")
-
-                if not line.startswith("data: "):
-                    continue
-
-                payload_str = line[len("data: "):]
-
-                if payload_str == "[DONE]":
-                    break
-
-                chunk = json.loads(payload_str)
-                delta = chunk["choices"][0]["delta"]
-
-                if delta.get("tool_calls"):
-                    tc = delta["tool_calls"][0]
-                    if tc["function"].get("name"):
-                        tool_call_name = tc["function"]["name"]
-                    if tc["function"].get("arguments"):
-                        tool_call_args += tc["function"]["arguments"]
-                    continue
-
-                content = delta.get("content", "")
-
-                if content:
-                    print(content, end="", flush=True)
-                    full += content
-
-                if chunk.get("usage"):
-                    token_count = chunk["usage"].get("total_tokens", 0)
-
-            print()
-
-            if tool_call_name:
-                return {"type": "tool_calls", "tool": tool_call_name, "arguments": json.loads(tool_call_args)}
-
-            return {"type": "message", "content": full, "token_count": token_count}
+            return self._parsing_streaming(response)
 
         except requests.exceptions.ConnectionError:
             raise ConnectionError("Response not received from server")
+
+    def _parse_non_streaming(self, response):
+        data = response.json()
+        choice = data["choices"][0]
+        message = choice["message"]
+
+        if message.get("tool_calls"):
+            call = message["tool_calls"][0]["function"]
+            return {"type": "tool_calls", "tool": call["name"], "arguments": json.loads(call["arguments"])}
+
+        return {
+            "type": "message",
+            "content": message.get("content", ""),
+            "token_count": data.get("usage", {}).get("total_tokens", 0)
+        }
+
+    def _parsing_streaming(self, response):
+        full = ""
+        token_count = 0
+        tool_call_name = None
+        tool_call_args = ""
+
+        for line in response.iter_lines():
+            if not line:
+                continue
+
+            line = line.decode("utf-8")
+
+            if not line.startswith("data: "):
+                continue
+
+            payload_str = line[len("data: "):]
+
+            if payload_str == "[DONE]":
+                break
+
+            chunk = json.loads(payload_str)
+            delta = chunk["choices"][0]["delta"]
+
+            if delta.get("tool_calls"):
+                tc = delta["tool_calls"][0]
+                if tc["function"].get("name"):
+                    tool_call_name = tc["function"]["name"]
+                if tc["function"].get("arguments"):
+                    tool_call_args += tc["function"]["arguments"]
+                continue
+
+            content = delta.get("content", "")
+
+            if content:
+                print(content, end="", flush=True)
+                full += content
+
+            if chunk.get("usage"):
+                token_count = chunk["usage"].get("total_tokens", 0)
+
+        print()
+
+        if tool_call_name:
+            return {"type": "tool_calls", "tool": tool_call_name, "arguments": json.loads(tool_call_args)}
+
+        return {"type": "message", "content": full, "token_count": token_count}
 
     def get_models(self):
         try:
