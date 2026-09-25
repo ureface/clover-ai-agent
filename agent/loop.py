@@ -27,7 +27,9 @@ completer = WordCompleter(["/provider", "/model", "/session", "/prompt-system", 
 
 def _startup(ctx: CommandContext) -> None:
     memory = ctx.memory
-    model = ctx.provider.model
+    provider = ctx.provider
+    model = provider.model
+    models = provider.get_models()
     sessions = memory.list_sessions()
 
     if not sessions:
@@ -69,7 +71,24 @@ def _startup(ctx: CommandContext) -> None:
         elif answer.lower() == "n":
             print("Creating a new session...")
             session_name = input("Enter a name for the session: ")
-            memory.create_session(name=session_name, system_prompt=memory.system_prompt, model=model)
+
+            print("Pick model to start a session:")
+
+            for index, model in enumerate(models, 1):
+                print(f"{index}. {model}")
+            try:
+                choice_start_model = int(input("Enter the number of the model you want to switch to: ")) - 1
+            except ValueError:
+                print("Invalid choice. Exiting...")
+                raise SystemExit
+
+            if choice_start_model < 0 or choice_start_model >= len(models):
+                print("Invalid choice. Exiting...")
+                raise SystemExit
+
+            start_model = models[choice_start_model]
+            provider._get_model(start_model)
+            memory.create_session(name=session_name, system_prompt=memory.system_prompt, model=start_model)
 
         else:
             print("Exiting ...")
