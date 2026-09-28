@@ -145,7 +145,6 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
             file.file_command(user_input)
             continue
 
-
         if user_input.lower().startswith(list_tools.TRIGGER):
             list_tools.list_tools_command(registry)
             continue
