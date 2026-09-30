@@ -6,7 +6,6 @@ TRIGGER = "/model"
 DESCRIPTION = "Switch the active model"
 console = Console()
 
-
 def model_command(ctx: CommandContext):
     provider = ctx.provider
     models = provider.get_models()
