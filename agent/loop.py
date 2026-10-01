@@ -8,6 +8,7 @@ from commands import session
 from commands import title
 from commands import status
 from commands import history
+from commands import export
 from commands import file
 from commands import files_tree
 from commands import list_tools
@@ -24,7 +25,7 @@ from commands import provider as provider_cmd
 from commands.base import CommandContext
 
 
-completer = WordCompleter(["/provider", "/model", "/session", "/prompt-system", "/prompt-session", "/files-tree", "/file", "/tools", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+completer = WordCompleter(["/provider", "/model", "/session", "/prompt-system", "/prompt-session", "/files-tree", "/file", "/tools", "/export", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
 def _startup(ctx: CommandContext) -> None:
     memory = ctx.memory
@@ -139,6 +140,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(files_tree.TRIGGER):
             files_tree.files_tree_command(user_input)
+            continue
+
+        if user_input.lower().startswith(export.TRIGGER):
+            export.export_command(ctx)
             continue
 
         if user_input.lower().startswith(file.TRIGGER):
