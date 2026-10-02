@@ -1,5 +1,5 @@
 import os
-from agent.root_memory import Block, parse_blocks, render_root, upsert
+from agent.root_memory import Block, parse_blocks, parse_preamble, render_root, upsert
 from config.loader import get_cfg
 
 
@@ -31,7 +31,8 @@ def run_distillation(memory, provider):
         return
 
     updated_blocks = upsert(existing_blocks, new_block, max_size=6)
-    preamble = memory.system_prompt
+    preamble = parse_preamble(content) or cfg.SYSTEM_PROMPT
+
     with open(cfg.ROOT_PATH, "w") as f:
         f.write(render_root(preamble, updated_blocks))
     memory.set_distilled_count(len(memory.get_history()))
