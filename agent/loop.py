@@ -7,6 +7,7 @@ from agent import distillation
 from commands import session
 from commands import title
 from commands import status
+from commands import compress
 from commands import history
 from commands import export
 from commands import file
@@ -136,6 +137,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(prompt_session.TRIGGER):
             prompt_session.prompt_session_command(ctx)
+            continue
+
+        if user_input.lower().startswith(compress.TRIGGER):
+            compress.compress_command(ctx)
             continue
 
         if user_input.lower().startswith(files_tree.TRIGGER):
