@@ -9,7 +9,6 @@ TRIGGER = "/prompt-system"
 DESCRIPTION = "Prompt the agent with a system prompt"
 ROOT_PATH = get_cfg().ROOT_PATH
 
-
 def _save_global_prompt(new_prompt: str, blocks: list[Block]):
     with open(ROOT_PATH, "w") as f:
         f.write(render_root(new_prompt, blocks))
