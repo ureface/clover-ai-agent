@@ -8,7 +8,6 @@ from tools.file_tool import PROJECT_ROOT
 TRIGGER = "/files-tree"
 DESCRIPTION = "Show the current directory files tree the agent has access to"
 console = Console()
-
 IGNORED = {"__pycache__", ".git", "venv", ".venv", ".pytest_cache",
            ".ropeproject", ".mypy_cache", ".idea", ".zed", ".DS_Store"}
 MAX_DEPTH = 4
