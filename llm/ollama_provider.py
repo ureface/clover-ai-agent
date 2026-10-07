@@ -3,6 +3,7 @@ from typing import List, Dict, Any, Optional
 from llm.base import BaseLLM
 import json
 
+
 class OllamaProvider(BaseLLM):
     def __init__(self, model: str, base_url: str):
         super().__init__(model)
