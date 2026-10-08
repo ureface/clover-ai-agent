@@ -2,6 +2,7 @@ from rich.panel import Panel
 from rich.console import Console
 from tools.registry import ToolRegistry
 
+
 TRIGGER = "/tools"
 DESCRIPTION = "List all tools available to the agent"
 console = Console()
