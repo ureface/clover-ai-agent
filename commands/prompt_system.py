@@ -1,5 +1,4 @@
 import os
-
 from commands.base import CommandContext
 from agent.root_memory import Block, render_root, parse_blocks
 from config.loader import get_cfg
