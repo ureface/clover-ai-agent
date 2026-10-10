@@ -43,12 +43,6 @@ class OllamaProvider(BaseLLM):
 
                     message = message.get("content","")
 
-                    # if message.get("tool_calls"):
-                    #     tool_call = message["tool_calls"][0]["function"]
-                    #     return {"type": "tool_calls", "tool": tool_call["name"], "arguments": tool_call["arguments"]}
-
-                    # message = message.get("content","")
-
                     if stream:
                         print(message, end="", flush=True)
 
