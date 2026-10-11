@@ -70,18 +70,15 @@ class OpenAIProvider(BaseLLM):
                 continue
 
             line = line.decode("utf-8")
-
             if not line.startswith("data: "):
                 continue
 
             payload_str = line[len("data: "):]
-
             if payload_str == "[DONE]":
                 break
 
             chunk = json.loads(payload_str)
             delta = chunk["choices"][0]["delta"]
-
             if delta.get("tool_calls"):
                 tc = delta["tool_calls"][0]
                 if tc["function"].get("name"):
@@ -91,7 +88,6 @@ class OpenAIProvider(BaseLLM):
                 continue
 
             content = delta.get("content", "")
-
             if content:
                 print(content, end="", flush=True)
                 full += content
