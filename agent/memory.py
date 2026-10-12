@@ -17,6 +17,7 @@ class Memory:
         self.sessions_path.mkdir(parents=True, exist_ok=True)
         session_count = len(list(self.sessions_path.glob("*.json")))
         default_name = f"Session #{session_count + 1}"
+        name = " ".join(name.split())
 
         self.session = {
             "session_id": session_id,
@@ -63,7 +64,12 @@ class Memory:
         self.load_session(session_id)
 
     def retitled_session(self, new_title: str):
-        self.session["name"] = new_title
+        new_title = " ".join(new_title.split())
+
+        if not new_title:
+            return
+
+        self.session["name"] = " ".join(new_title.split())
         self.save_session()
 
     def list_sessions(self) -> list:
