@@ -1,8 +1,16 @@
+import re
 from agent.memory import Memory
+from itertools import zip_longest
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
 
 
 TRIGGER = "/session"
 DESCRIPTION = "Open, switch, or delete sessions"
+MAX_ROWS = 10
+console = Console()
 
 def session_command(memory: Memory):
     sessions = memory.list_sessions()
@@ -16,10 +24,28 @@ def session_command(memory: Memory):
     ).strip()
 
     if answer.lower() == "o":
-        sessions = memory.list_sessions()
-        print("List of you're sessions:")
-        for index, session in enumerate(sessions, 1):
-            print(f"{index}. {session['name']}")
+        print("List of your sessions:")
+
+        lines = []
+        for i, s in enumerate(sessions, 1):
+            name = re.sub(r"\s+", " ", str(s["name"]))
+            name = "".join(ch for ch in name if ch.isprintable()).strip()
+            lines.append(Text(f"{i:>2}. {name}"))
+
+        chunks = [lines[i:i + MAX_ROWS] for i in range(0, len(lines), MAX_ROWS)]
+        n_cols = len(chunks)
+
+        col_width = max(12, (console.width - 4 - 4 * (n_cols - 1)) // n_cols)
+
+        grid = Table.grid(padding=(0, 4))
+        for _ in chunks:
+            grid.add_column(width=col_width, no_wrap=True, overflow="ellipsis")
+
+        for row in zip_longest(*chunks, fillvalue=""):
+            grid.add_row(*row)
+
+        console.print(Panel(grid, title="available-sessions-list", border_style="salmon1", expand=False))
+
         try:
             print(f"{len(sessions)} session(s) found.")
             pick_session = int(input("Enter the number of the session you want to switch to: ")) - 1
