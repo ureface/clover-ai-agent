@@ -4,6 +4,7 @@ from llm.openai_provider import OpenAIProvider
 from llm.ollama_provider import OllamaProvider
 from config.loader import get_cfg
 
+
 TRIGGER = "/provider"
 DESCRIPTION = "Switch the active provider"
 PROVIDERS = {
