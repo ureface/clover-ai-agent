@@ -47,7 +47,7 @@ def session_command(memory: Memory):
         console.print(Panel(grid, title="available-sessions-list", border_style="salmon1", expand=False))
 
         try:
-            print(f"{len(sessions)} session(s) found.")
+            console.print(Panel(f"You have {len(sessions)} sessions", border_style="bright_magenta"))
             pick_session = int(input("Enter the number of the session you want to switch to: ")) - 1
 
             if pick_session == len(sessions):
