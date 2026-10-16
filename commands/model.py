@@ -2,6 +2,7 @@ from rich.panel import Panel
 from rich.console import Console
 from commands.base import CommandContext
 
+
 TRIGGER = "/model"
 DESCRIPTION = "Switch the active model"
 console = Console()
