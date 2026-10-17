@@ -1,6 +1,7 @@
 from commands.base import CommandContext
 from rich.panel import Panel
 from rich.console import Console
+from rich.markup import escape
 
 
 TRIGGER = "/history"
@@ -16,6 +17,10 @@ def history_command(ctx: CommandContext):
             continue
 
         label = labels.get(message["role"], message["role"])
-        lines.append(f"[dim]{label}: {message['content']}[/dim]")
+        lines.append(f"[dim]{label}: {escape(message['content'])}[/dim]")
+
+    if not lines:
+        console.print(Panel("Your history is empty (or you cleared it with /clear).", title="History"))
+        return
 
     console.print(Panel("\n".join(lines), title="History"))
