@@ -220,6 +220,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
             elif response["type"] == "tool_calls":
                 tool = registry.get(response["tool"])
+                print(f"\033[2;37mCalling tool: {tool.name}\033[0m")
                 result = tool.function(**response["arguments"])
                 memory.add_message("tool", str(result), tool_name=tool.name)
 
