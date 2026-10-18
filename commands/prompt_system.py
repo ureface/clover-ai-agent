@@ -22,7 +22,6 @@ def _edit_prompt(ctx: CommandContext):
         if os.path.exists(ROOT_PATH):
             with open(ROOT_PATH) as f:
                 blocks = parse_blocks(f.read())
-
         else:
             blocks = []
 
@@ -46,18 +45,14 @@ def prompt_system_command(ctx: CommandContext):
 
         if answer == "y":
             _edit_prompt(ctx)
-
         elif answer == "s":
             print("Skipping system prompt update.")
-
         else:
             print("Invalid input. Skipping system prompt update.")
 
     elif answer == "y":
         _edit_prompt(ctx)
-
     elif answer == "s":
         print("Skipping system prompt update.")
-
     else:
         print("Invalid input. Skipping system prompt update.")
