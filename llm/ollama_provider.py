@@ -8,6 +8,7 @@ class OllamaProvider(BaseLLM):
     def __init__(self, model: str, base_url: str):
         super().__init__(model)
         self.base_url = base_url
+        self._tools_ok = None
 
     def chat(self, messages: List[Dict[str, Any]], tools: Optional[list] = None, stream: bool = False) -> dict:
         try:
@@ -34,7 +35,6 @@ class OllamaProvider(BaseLLM):
 
                     if "error" in chunk:
                         raise ValueError(f"Ollama error: {chunk['error']}")
-
                     message = chunk["message"]
 
                     if message.get("tool_calls"):
@@ -70,3 +70,15 @@ class OllamaProvider(BaseLLM):
 
     def _get_model(self, model: str):
         self.model = model
+        self._tools_ok = None
+
+    def supports_tools(self) -> bool:
+        if self._tools_ok is None:
+            try:
+                response = requests.post(f"{self.base_url}/api/show", json={"model": self.model})
+            except requests.exceptions.ConnectionError:
+                raise ConnectionError("Response not received from server")
+
+            self._tools_ok = "tools" in response.json().get("capabilities", [])
+
+        return self._tools_ok
