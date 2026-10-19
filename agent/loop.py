@@ -1,8 +1,10 @@
 from llm.base import BaseLLM
+from typing import cast
 from prompt_toolkit import prompt
 from prompt_toolkit.completion import WordCompleter
 from agent.memory import Memory
 from tools.registry import ToolRegistry
+from llm.ollama_provider import OllamaProvider
 from agent import distillation
 from commands import session
 from commands import title
@@ -57,6 +59,11 @@ def _startup(ctx: CommandContext) -> None:
                 try:
                     choice = int(input("Choice: ")) - 1
                     memory.load_session(sessions[choice]["session_id"])
+                    saved_model = cast(str, memory.session.get("model", ""))
+                    if saved_model in models:
+                        provider._get_model(saved_model)
+                    else:
+                        print(f"\033[2;37mSaved model '{saved_model}' is not available, using {provider.model}.\033[0m")
 
                     print("Session loaded.")
                     return
@@ -91,6 +98,12 @@ def _startup(ctx: CommandContext) -> None:
 
             start_model = models[choice_start_model]
             provider._get_model(start_model)
+
+            if provider.supports_tools():
+                print(f"\033[2;37m{start_model} supports tools, they will be enabled.\033[0m")
+            else:
+                print(f"\033[2;37m{start_model} doesn't support tools, they will be disabled.\033[0m")
+
             memory.create_session(name=session_name, system_prompt=memory.system_prompt, model=start_model)
 
         else:
@@ -210,7 +223,7 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                     memory.add_message("assistant", _plan["content"])
                     memory.session["token_count"] += _plan["token_count"]
 
-            tools = [t.params for t in registry.list()]
+            tools = [t.params for t in registry.list()] if ctx.provider.supports_tools() else None
             response = ctx.provider.chat(memory.get_history(), tools=tools, stream=True)
 
             if response["type"] == "message":
@@ -227,14 +240,6 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                 if result.get("returncode") == 1:
                     continue
 
-                try:
-                    response = ctx.provider.chat(memory.get_history(), stream=True)
-                except ValueError as e:
-                    if "does not support tools" in str(e):
-                        print("\033[2;37mModel doesn't support tools, retrying without tools...\033[0m")
-                        response = ctx.provider.chat(memory.get_history(), stream=True)
-                    else:
-                        raise
                 memory.add_message("assistant", response["content"])
                 distillation.run_distillation(memory, ctx.provider)
                 memory.session["token_count"] += response["token_count"]
