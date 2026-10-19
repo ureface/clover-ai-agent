@@ -34,6 +34,8 @@ def model_command(ctx: CommandContext):
 
         new_model = models[choice]
         provider._get_model(new_model)
+        ctx.memory.session["model"] = new_model
+        ctx.memory.save_session()
         print(f"Switched to : {new_model}")
 
     except ValueError as e:
