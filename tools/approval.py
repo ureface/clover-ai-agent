@@ -1,6 +1,7 @@
 import re, json, shlex
 from pathlib import Path
 
+
 DEFAULT_ALLOWED_COMMANDS = ["ls", "pwd", "cat", "head", "tail", "find", "grep", "wc", "mkdir", "touch", "cp", "mv", "python3", "node", "npm", "echo", "env", "which", "whoami", "df", "du", "ps", "sed", "awk", "sort", "uniq", "cut"]
 
 BLOCKED_COMMANDS = [
