@@ -228,7 +228,6 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
             if response["type"] == "message":
                 memory.add_message("assistant", response["content"])
-                distillation.run_distillation(memory, ctx.provider)
                 memory.session["token_count"] += response["token_count"]
 
             elif response["type"] == "tool_calls":
@@ -241,7 +240,6 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                     continue
 
                 memory.add_message("assistant", response["content"])
-                distillation.run_distillation(memory, ctx.provider)
                 memory.session["token_count"] += response["token_count"]
 
         except KeyboardInterrupt:
