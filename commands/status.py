@@ -36,6 +36,7 @@ def status_command(ctx: CommandContext):
     table.add_row("Model", f"{model} [dim]|[/dim] {tools_label}")
     table.add_row("Created", format_date(str(session_status["created_at"])))
     table.add_row("Last Active", format_date(str(session_status["last_active"])))
+    table.add_row("Distilled", str(session_status.get("distill_count", 0)))
     table.add_row("Messages", f"All: {messages_sum} [dim]|[/dim] User: {user_count} [dim]|[/dim] Agent: {assistant_count}")
     table.add_row("Context Window",f"{token_count}/{context_limit} [dim]|[/dim] [{pct_style}]{pct:.1f}%[/{pct_style}]")
 
