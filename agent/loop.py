@@ -9,6 +9,7 @@ from agent import distillation
 from commands import session
 from commands import title
 from commands import status
+from commands import distill
 from commands import compress
 from commands import history
 from commands import export
@@ -28,7 +29,7 @@ from commands import provider as provider_cmd
 from commands.base import CommandContext
 
 
-completer = WordCompleter(["/provider", "/model", "/session", "/prompt-system", "/prompt-session", "/files-tree", "/file", "/tools", "/export", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+completer = WordCompleter(["/provider", "/model", "/session", "/distill", "/prompt-system", "/prompt-session", "/files-tree", "/file", "/tools", "/export", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
 
 def _startup(ctx: CommandContext) -> None:
     memory = ctx.memory
@@ -142,6 +143,10 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
 
         if user_input.lower().startswith(status.TRIGGER):
             status.status_command(ctx)
+            continue
+
+        if user_input.lower().startswith(distill.TRIGGER):
+            distill.distill_session(ctx)
             continue
 
         if user_input.lower().startswith(prompt_system.TRIGGER):
