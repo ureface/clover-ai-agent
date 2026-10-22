@@ -30,6 +30,7 @@ from commands.base import CommandContext
 
 
 completer = WordCompleter(["/provider", "/model", "/session", "/distill", "/prompt-system", "/prompt-session", "/files-tree", "/file", "/tools", "/export", "/permissions", "/status", "/title", "/retry", "/history", "/save", "/clear", "/help", "/quit"], sentence=True)
+MAX_STEPS = 6
 
 def _startup(ctx: CommandContext) -> None:
     memory = ctx.memory
@@ -229,23 +230,34 @@ def agent_loop(ctx: CommandContext, provider: BaseLLM, memory: Memory, registry:
                     memory.session["token_count"] += _plan["token_count"]
 
             tools = [t.params for t in registry.list()] if ctx.provider.supports_tools() else None
-            response = ctx.provider.chat(memory.get_history(), tools=tools, stream=True)
+            for _ in range(MAX_STEPS):
+                response = ctx.provider.chat(memory.get_history(), tools=tools, stream=True)
 
-            if response["type"] == "message":
-                memory.add_message("assistant", response["content"])
-                memory.session["token_count"] += response["token_count"]
+                if response["type"] == "message":
+                    memory.add_message("assistant", response["content"])
+                    memory.session["token_count"] = response["token_count"]
+                    break
 
-            elif response["type"] == "tool_calls":
-                tool = registry.get(response["tool"])
-                print(f"\033[2;37mCalling tool: {tool.name}\033[0m")
-                result = tool.function(**response["arguments"])
-                memory.add_message("tool", str(result), tool_name=tool.name)
+                name = response["tool"]
+                arguments = response["arguments"]
 
-                if result.get("returncode") == 1:
-                    continue
+                memory.add_message(
+                    "assistant",
+                    "",
+                    tool_calls=[{"function": {"name": name, "arguments": arguments}}]
+                )
+                print(f"\033[2;37mCalling tool: {name}\033[0m")
 
-                memory.add_message("assistant", response["content"])
-                memory.session["token_count"] += response["token_count"]
+                try:
+                    tool = registry.get(name)
+                    result = tool.function(**arguments)
+                except Exception as e:
+                    result = {"stdout": "", "stderr": str(e), "returncode": 1}
+
+                memory.add_message("tool", str(result), tool_name=name)
+            else:
+                print("\033[2;37mStopped: too many tool steps.\033[0m")
+
 
         except KeyboardInterrupt:
             print("\nInterrupted.")
