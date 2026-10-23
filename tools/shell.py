@@ -1,5 +1,4 @@
 import subprocess
-
 from tools.base import Tool
 from tools.approval import is_allowed_list, is_blocked_list
 
