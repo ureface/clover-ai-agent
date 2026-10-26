@@ -1,4 +1,3 @@
-import os
 from commands.base import CommandContext
 from agent.distillation import run_distillation
 
@@ -18,6 +17,10 @@ def distill_session(ctx: CommandContext):
         print("Nothing was distilled (too few messages, nothing new, or it failed).")
         return
 
-    memory.session["distill_count"] = memory.session.get("distill_count", 0) + 1
+    count = memory.session.get("distill_count", 0)
+    if not isinstance(count, int):
+        count = 0
+
+    memory.session["distill_count"] = count + 1
     memory.save_session()
     print("Memory updated.")
