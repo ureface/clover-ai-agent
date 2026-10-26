@@ -13,7 +13,6 @@ def file_command(user_input: str):
     path = parts[1]
 
     action = input("Action (read/edit): ").strip().lower()
-
     if action == "read":
         return read_file(path)
 
