@@ -117,4 +117,6 @@ class Memory:
         return self.history[distilled_count:]
 
     def clear_history(self):
-        self.history = [{"role": "system", "content": self.system_prompt}]
+        self.history = [{"role": "system", "content": self.build_system_message()}]
+        self.set_distilled_count(len(self.history))
+        self.session["token_count"] = 0
