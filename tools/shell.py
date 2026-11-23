@@ -2,6 +2,7 @@ import subprocess
 from tools.base import Tool
 from tools.approval import is_allowed_list, is_blocked_list
 
+
 def run_shell(command: str):
     if is_blocked_list(command):
         raise ValueError("Command blocked")
