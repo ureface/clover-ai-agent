@@ -34,3 +34,15 @@
 | `/file <path>` | Edit a file (the `read` action does not display it yet) |
 | `/files-tree` | Show the workspace tree |
 | `/quit` | Save and exit |
+
+
+## Project structure
+ 
+```
+├── __main__.py    # entry point
+├── agent/         # agent loop, sessions, memory distillation
+├── commands/      # slash commands
+├── config/        # settings and loader
+├── llm/           # model providers
+└── tools/         # shell and file tools, permissions
+```
