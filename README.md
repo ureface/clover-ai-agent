@@ -1,4 +1,4 @@
-#  Clover CLI Agent
+#  Clover CLI Agent 🍀
 
 ## Features
  
